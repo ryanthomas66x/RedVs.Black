@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Thomas Family Black and Red Game</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1b1e;--panel:#14272b;--line:#2c464b;--text:#f6f1e3;--muted:#a9bfbd;--gold:#f2c14e;--red:#c62f3b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:auto;padding:14px}
+h1{font:700 1.5rem Georgia,serif;margin:4px 0 12px}
+h2{font-size:1.1rem;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--panel);font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:8px 4px;text-align:center;overflow-wrap:anywhere}
+th:first-child{text-align:left;width:31%}
+td{font-size:clamp(1.3rem,6vw,2rem);font-weight:700}
+.on{background:#24434a}
+thead .on{box-shadow:inset 0 -4px var(--gold)}
+.done{color:#8fe3a8}
+.run{color:var(--gold);background:#2a2b1d}
+tfoot th,tfoot td{border-top:3px solid var(--gold)}
+.die{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:6px;border-radius:7px;background:var(--text);color:#14272b;font:700 1.15rem Georgia,serif;vertical-align:middle}
+.die.red{background:var(--red);color:#fff}
+.die.black{background:#050505;color:#fff;border:1px solid #888}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px;min-height:44px}
+button{cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{width:100%;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+label{font-size:.85rem;color:var(--muted)}
+.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.marks button[aria-pressed=true]{border:2px solid var(--gold);background:#24434a}
+.primary{background:var(--gold);color:#14272b;font-weight:700;border:0}
+#status{margin:10px 0;font-weight:700;min-height:1.4em}
+#status.win{font-size:1.5rem;color:var(--gold);text-align:center}
+ul{list-style:none;padding:0;margin:0}
+li{border-bottom:1px solid var(--line);padding:8px 0}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:12px;max-width:320px}
+dialog::backdrop{background:#000a}
+th,td{padding:5px 3px}
+th:first-child{width:34%}
+th small{display:block;color:var(--muted);font-weight:400}
+thead input{padding:4px;text-align:center;font-weight:700}
+td input{width:100%;padding:4px;text-align:center;font-size:1.4rem;font-weight:700;background:var(--bg)}
+td small{display:block;font-size:.8rem;font-weight:400}
+.die{width:24px;height:24px;font-size:.95rem;margin-right:4px}
+summary{cursor:pointer;padding:12px 0}
+td small b{display:block;color:var(--gold)}
+#party{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;border-radius:0;background:#050b14;text-align:center}
+#party[open]{display:grid;place-items:center}
+#party canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#party div{position:relative;padding:20px;text-shadow:0 2px 8px #000}
+#party h2{font:700 clamp(2rem,9vw,3.5rem) Georgia,serif;color:var(--gold);margin:0 0 20px;overflow-wrap:anywhere}
+#party p{font-size:1.3rem;margin:8px 0}
+#party p:first-of-type{font-size:2rem;font-weight:700}
+/* family game night theme */
+:root{--bg:#2b0d12;--panel:#4a1820;--line:#87505a;--muted:#f0cfc9;--gold:#ffd166}
+body{background:radial-gradient(circle at top,#6d1f2b,#2b0d12 65%) fixed #2b0d12;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+header{text-align:center;margin-bottom:12px}
+header span{display:inline-grid;place-items:center;width:40px;height:40px;margin:4px 6px;border-radius:10px;background:#fff8ea;color:#c3192e;font-size:1.6rem;transform:rotate(-8deg);box-shadow:0 3px 0 #0006}
+header span:nth-child(even){color:#151010;transform:rotate(8deg)}
+h1{font-size:clamp(1.8rem,8vw,2.8rem);line-height:1.1;margin:8px 0}
+h1 small{display:block;font-size:.55em;color:var(--gold)}
+table{--text:#2a1518;--muted:#75595c;--line:#e4cfae;--bg:#fff;color:var(--text);background:#fff8ea;border-radius:16px;overflow:hidden;border-collapse:separate;border-spacing:0;border:3px solid var(--gold);box-shadow:0 8px 24px #0007}
+th,td{border-width:0 1px 1px 0}
+#h0,#h1{background:#b8172c;color:#fff}
+#h1{background:#171112}
+#h0 small,#h1 small{color:#fff}
+thead input{background:transparent;color:#fff;border-color:#fff8}
+thead th.on{box-shadow:inset 0 -6px var(--gold)}
+td.on{background:#ffedbd}
+td.done{color:#17603a}
+td small b{color:#a3162a}
+.die{background:#fff;color:#2a1518;border:1px solid #a88}
+.die.red{background:#c3192e;color:#fff}
+.die.black{background:#171112;color:#fff}
+tfoot th,tfoot td{background:#ffd166;border-top:0}
+button{border-radius:999px}
+.primary{color:#2b0d12}
+td.hi,td.on.hi{background:#1c7c3c}
+td.lo,td.on.lo{background:#b3202c}
+td.hi,td.lo,td.hi small b,td.lo small b{color:#fff}
+td.hi input,td.lo input{color:#2a1518}
+/* running total is the headline; dice count and points are secondary */
+td input{width:70%;min-height:34px;padding:2px;font-size:1rem;font-weight:400}
+td small em{display:block;font-style:normal;font-size:.75rem;line-height:1}
+td small b{font-size:clamp(1.8rem,9vw,2.6rem);line-height:1.05;font-weight:800}
+tfoot td{font-size:clamp(2rem,10vw,3rem)}
+/* mini playing cards beside the mark names */
+.die,.die.red,.die.black{width:28px;height:40px;white-space:pre;text-align:center;font:700 .9rem/1.05 Georgia,serif;background:#fff;color:#171112;border:1px solid #997;border-radius:4px;box-shadow:1px 2px 3px #0004;margin-right:5px}
+.die.red{color:#c3192e}
+.stars{display:block;color:var(--gold);font-size:1.2rem;line-height:1.2;overflow-wrap:anywhere}
+#trophy{font-size:clamp(5rem,28vw,9rem);line-height:1.1}
+#review{width:min(94vw,420px);max-width:none;max-height:90vh;padding:12px}
+table.card{margin-bottom:14px}
+table.card caption{color:var(--gold);font-weight:700;padding:4px}
+table.card td,table.card th{width:auto;font-size:1.1rem;padding:4px}
+</style>
+</head>
+<body>
+<main>
+<header><div aria-hidden="true"><span>♥</span><span>♠</span><span>♦</span><span>♣</span></div>
+<h1><small>The Thomas Family</small>Black and Red Game</h1></header>
+<div id="status" role="status"></div>
+<table>
+<thead><tr><th scope="col">Mark</th><th id="h0"><input id="n0" maxlength="20" aria-label="First team name"><span class="stars"></span><small></small></th><th id="h1"><input id="n1" maxlength="20" aria-label="Second team name"><span class="stars"></span><small></small></th></tr></thead>
+<tbody id="rows"></tbody>
+<tfoot id="totals"></tfoot>
+</table>
+<p><small>Type the number of dice rolled in each box. Points are calculated for you.</small></p>
+<button class="primary" id="gameover" style="width:100%;margin-bottom:8px;font-size:1.3rem">Game finished</button>
+<div class="two"><button id="undo">Undo last entry</button><button id="new">New game</button></div>
+<details><summary>Score history</summary><ul id="history"></ul></details>
+<button id="clear">Clear game</button>
+</main>
+
+<dialog id="confirm">
+<p id="question"></p>
+<form method="dialog" class="two"><button value="no" autofocus>Cancel</button><button value="yes" class="primary" id="yes"></button></form>
+</dialog>
+
+<dialog id="party" aria-labelledby="winner">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div><div id="trophy" aria-hidden="true" hidden>🏆</div><h2 id="winner"></h2><p id="first"></p><p id="second"></p><div class="two"><button class="primary" id="next" autofocus>Next game</button><button id="close">End game</button></div><button id="look" style="width:100%">Review scores</button></div>
+</dialog>
+<dialog id="review" aria-label="Score cards">
+<div id="cards"></div>
+<form method="dialog"><button class="primary" style="width:100%">Back</button></form>
+</dialog>
+<script>
+const MARKS=[['Aces',6,'A\n♠\uFE0E'],['Kings',5,'K\n♥\uFE0E','red'],['Queens',4,'Q\n♦\uFE0E','red'],['Jacks',3,'J\n♣\uFE0E'],['Reds',2,'♥\uFE0E\n♦\uFE0E','red'],['Blacks',1,'♠\uFE0E\n♣\uFE0E']];
+const KEY='diceScorekeeper.v1';
+const fresh=()=>({names:['Boys','Girls'],scores:[Array(6).fill(null),Array(6).fill(null)],history:[],wins:[0,0],games:[]});
+const $=id=>document.getElementById(id);
+let state=fresh(),saveFailed=false,warning='';
+
+try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  if(d&&Array.isArray(d.names)&&Array.isArray(d.history)){
+    if(d.scores)state=d;
+    else{ // game saved by the first version
+      state.names=d.names;
+      d.history.forEach(e=>{state.scores[e.team][e.mark]=e.count;state.history.push({...e,prev:null})});
+    }
+  }
+}catch(e){}
+state.wins=state.wins||[0,0];
+state.games=state.games||[];
+state.names=state.names.map((n,t)=>n==='Team '+(t+1)?['Boys','Girls'][t]:n);
+
+const points=(t,i)=>(state.scores[t][i]||0)*MARKS[i][1];
+const total=t=>MARKS.reduce((a,m,i)=>a+points(t,i),0);
+const done=t=>state.scores[t].filter(v=>v!==null).length;
+const over=()=>done(0)===6&&done(1)===6;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({...state,totals:[total(0),total(1)],status:over()?'complete':'in progress'}));saveFailed=false}
+  catch(e){saveFailed=true}
+}
+function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+
+// Build the table once so that Tab keeps its place
+const cells=[[],[]],marks=[];
+MARKS.forEach((m,i)=>{
+  const tr=el('tr',''),th=el('th',''),die=el('span',m[2],'die '+(m[3]||'')),sum=el('small','');
+  th.scope='row';die.setAttribute('aria-hidden','true');th.append(die,m[0],sum);tr.append(th);marks[i]=sum;
+  [0,1].forEach(t=>{
+    const td=el('td',''),input=el('input',''),pts=el('small','');
+    Object.assign(input,{type:'number',inputMode:'numeric',min:0,max:999,step:1,placeholder:'–'});
+    input.onfocus=()=>highlight(t);
+    input.onchange=()=>enter(t,i,input);
+    input.enterKeyHint='done';
+    let idle;
+    input.oninput=()=>{ // on touch screens, close the number pad after a short pause
+      clearTimeout(idle);
+      if(input.value!==''&&matchMedia('(pointer: coarse)').matches)idle=setTimeout(()=>input.blur(),1200);
+    };
+    input.onblur=()=>clearTimeout(idle);
+    input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+    td.append(input,pts);tr.append(td);cells[t][i]={td,input,pts};
+  });
+  $('rows').append(tr);
+});
+
+function highlight(t){
+  [0,1].forEach(n=>[$('h'+n),...cells[n].map(c=>c.td)].forEach(x=>x.classList.toggle('on',n===t)));
+}
+
+let timer=null;
+let audio=null;
+function airHorn(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  audio=new Ctx();audio.resume();
+  const volume=audio.createGain();volume.connect(audio.destination);volume.gain.value=0;
+  const t=audio.currentTime;
+  [[0,.25],[.4,.25],[.8,1.3]].forEach(([at,len])=>{
+    volume.gain.setValueAtTime(.12,t+at);volume.gain.setValueAtTime(0,t+at+len);
+  });
+  [370,466,554,740].forEach(f=>{
+    const o=audio.createOscillator();o.type='sawtooth';o.frequency.value=f;
+    o.connect(volume);o.start(t);o.stop(t+2.2);
+  });
+}
+// Victory fanfare for the series champion, played after the air horns
+function fanfare(){
+  if(!audio)return;
+  const start=audio.currentTime+2.3,beat=.16;
+  // [pitch, start beat, length in beats]
+  [[523,0,1],[523,1,1],[523,2,1],[659,3,3],[587,6,1],[659,7,1],[784,8,4],
+   [659,13,1],[784,14,1],[1047,15,8],[784,15,8],[659,15,8],
+   [131,0,3],[196,3,5],[175,8,5],[131,15,8]].forEach(([f,at,len])=>{
+    const o=audio.createOscillator(),v=audio.createGain(),t=start+at*beat;
+    o.type='square';o.frequency.value=f;
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.07,t+.02);
+    v.gain.setValueAtTime(.07,t+len*beat*.8);v.gain.linearRampToValueAtTime(0,t+len*beat);
+    o.connect(v).connect(audio.destination);o.start(t);o.stop(t+len*beat);
+  });
+}
+function celebrate(){
+  const x=total(0),y=total(1),w=y>x?1:0,tie=x===y;
+  $('winner').textContent=tie?'It’s a tie':state.names[w]+' wins!';
+  $('first').textContent=state.names[w]+': '+total(w);
+  $('second').textContent=state.names[1-w]+': '+total(1-w);
+  const champion=!tie&&state.wins[w]+1>=2;
+  if(champion)$('winner').textContent=state.names[w]+' are the Ultimate Champions!';
+  $('trophy').hidden=!champion;
+  $('next').hidden=champion;
+  $('party').showModal();
+  if(!tie){
+    airHorn();
+    if(champion)fanfare();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fireworks(champion);
+  }
+}
+function fireworks(big){
+  const c=$('sky'),g=c.getContext('2d');
+  c.width=c.clientWidth;c.height=c.clientHeight;
+  let sparks=[],frame=0;
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    g.clearRect(0,0,c.width,c.height);
+    if(frame++%(big?7:18)===0){
+      const x=c.width*(.15+Math.random()*.7),y=c.height*(.1+Math.random()*.5),hue=Math.random()*360;
+      for(let i=0;i<(big?120:70);i++){const a=Math.random()*7,v=1+Math.random()*4;sparks.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:60,hue})}
+    }
+    sparks=sparks.filter(p=>--p.life>0);
+    sparks.forEach(p=>{
+      p.x+=p.dx;p.y+=p.dy;p.dy+=.05;p.dx*=.98;
+      g.fillStyle=`hsla(${p.hue},100%,65%,${p.life/60})`;
+      g.beginPath();g.arc(p.x,p.y,2.5,0,7);g.fill();
+    });
+  },30);
+}
+$('next').onclick=()=>{
+  const x=total(0),y=total(1),wins=[...state.wins];
+  if(x!==y)wins[y>x?1:0]++;
+  state={...fresh(),names:state.names,wins,games:[...state.games,state.scores]};warning='';
+  $('party').close();update();
+};
+$('look').onclick=()=>{
+  // the champion screen shows every game in the series, otherwise just this one
+  const all=[...state.games,state.scores],first=$('next').hidden?0:all.length-1;
+  $('cards').replaceChildren(...all.slice(first).map((scores,k)=>{
+    const table=el('table','','card'),row=(tag,cells)=>{
+      const tr=el('tr','');cells.forEach(c=>tr.append(el(tag,c[0],c[1])));table.append(tr);
+    };
+    table.append(el('caption','Game '+(first+k+1)));
+    row('th',[['Mark'],[state.names[0]],[state.names[1]]]);
+    const sum=[0,0];
+    MARKS.forEach((m,i)=>row('td',[[m[0]],...[0,1].map(t=>{
+      const v=scores[t][i],o=scores[1-t][i];
+      sum[t]+=(v||0)*m[1];
+      return[v===null?'–':v*m[1],v===null||o===null||v===o?'':v>o?'hi':'lo'];
+    })]));
+    row('th',[['Total'],[sum[0]],[sum[1]]]);
+    return table;
+  }));
+  $('review').showModal();
+  $('review').scrollTop=0;
+};
+$('close').onclick=()=>{
+  state={...fresh(),names:state.names};warning='';
+  $('party').close();update();
+};
+$('party').onclose=()=>{clearInterval(timer);if(audio){audio.close();audio=null}};
+$('gameover').onclick=()=>{
+  if(over())celebrate();
+  else ask('Not every mark is filled in. End the game anyway?','End game',()=>setTimeout(celebrate));
+};
+
+function enter(t,i,input){
+
+  const count=input.value===''?null:Number(input.value);
+  if(input.validity.badInput||(count!==null&&!(Number.isInteger(count)&&count>=0&&count<=999))){
+    warning='Enter a whole number from 0 to 999.';
+    input.value=state.scores[t][i]??'';
+  }else{
+    warning='';
+    state.history.push({team:t,mark:i,count,prev:state.scores[t][i]});
+    state.scores[t][i]=count;
+  }
+  update();
+}
+
+function render(){
+  [0,1].forEach(t=>{
+    if(document.activeElement!==$('n'+t))$('n'+t).value=state.names[t];
+    const stars=$('h'+t).querySelector('.stars');
+    stars.textContent='★'.repeat(state.wins[t]);
+    stars.setAttribute('aria-label',state.wins[t]+' wins');
+    $('h'+t).querySelector('small').textContent=done(t)+' of 6';
+    cells[t].forEach((c,i)=>{
+      const v=state.scores[t][i];
+      c.input.value=v??'';
+      c.input.setAttribute('aria-label',state.names[t]+' '+MARKS[i][0]+', number of dice');
+      c.pts.replaceChildren(el('b',v===null?'–':points(t,i)));
+      c.td.classList.toggle('done',v!==null);
+      const both=v!==null&&state.scores[1-t][i]!==null,diff=points(t,i)-points(1-t,i);
+      c.td.classList.toggle('hi',both&&diff>0);
+      c.td.classList.toggle('lo',both&&diff<0);
+    });
+  });
+  let run=0;
+  MARKS.forEach((m,i)=>{
+    const both=points(0,i)+points(1,i);run+=both;
+    marks[i].textContent=m[1]+' each, total '+both;
+  });
+  const foot=el('tr',''),label=el('th','Team total');label.scope='row';
+  foot.append(label,el('td',total(0)),el('td',total(1)));
+  $('totals').replaceChildren(foot);
+  $('undo').disabled=!state.history.length;
+
+  const x=total(0),y=total(1),s=$('status');
+  s.className=over()?'win':'';
+  s.textContent=over()?(x===y?`It’s a tie, ${x} to ${y}`:`${state.names[x>y?0:1]} wins, ${Math.max(x,y)} to ${Math.min(x,y)}`):warning;
+  if(saveFailed)s.textContent+=' This browser isn’t saving the game.';
+
+  const items=[...state.history].reverse().map(e=>{
+    const m=MARKS[e.mark],who=state.names[e.team]+': '+m[0];
+    return el('li',e.count===null?who+' removed':`${who}, ${e.count} dice × ${m[1]} = ${e.count*m[1]} points`);
+  });
+  $('history').replaceChildren(...(items.length?items:[el('li','No scores yet.')]));
+}
+function update(){save();render()}
+
+$('undo').onclick=()=>{const e=state.history.pop();if(e){state.scores[e.team][e.mark]=e.prev;warning='';update()}};
+[0,1].forEach(t=>{
+  $('n'+t).onfocus=()=>highlight(t);
+  $('n'+t).oninput=e=>{state.names[t]=e.target.value.trim()||['Boys','Girls'][t];update()};
+  $('n'+t).onblur=render;
+});
+
+function ask(question,action,run){
+  const d=$('confirm');
+  $('question').textContent=question;$('yes').textContent=action;
+  d.returnValue='';
+  d.onclose=()=>{if(d.returnValue==='yes'){run();warning='';update()}};
+  d.showModal();
+}
+$('new').onclick=()=>ask('Start a new game? Scores, history and win stars will be erased. Team names stay.','Start new game',()=>{state={...fresh(),names:state.names}});
+$('clear').onclick=()=>ask('Clear everything, including team names and saved data?','Clear game',()=>{state=fresh()});
+render();
+</script>
+</body>
+</html>
