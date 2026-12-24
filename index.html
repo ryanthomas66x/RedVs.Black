@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2b0d12">
 <title>The Thomas Family Black and Red Game</title>
 <style>
 :root{color-scheme:dark;--bg:#0d1b1e;--panel:#14272b;--line:#2c464b;--text:#f6f1e3;--muted:#a9bfbd;--gold:#f2c14e;--red:#c62f3b}
@@ -110,7 +114,7 @@ table.card td,table.card th{width:auto;font-size:1.1rem;padding:4px}
 <tfoot id="totals"></tfoot>
 </table>
 <p><small>Type the number of dice rolled in each box. Points are calculated for you.</small></p>
-<button class="primary" id="gameover" style="width:100%;margin-bottom:8px;font-size:1.3rem">Game finished</button>
+<button class="primary" id="gameover" style="width:100%;margin-bottom:8px;font-size:1.3rem">Round finished</button>
 <div class="two"><button id="undo">Undo last entry</button><button id="new">New game</button></div>
 <details><summary>Score history</summary><ul id="history"></ul></details>
 <button id="clear">Clear game</button>
@@ -123,7 +127,7 @@ table.card td,table.card th{width:auto;font-size:1.1rem;padding:4px}
 
 <dialog id="party" aria-labelledby="winner">
 <canvas id="sky" aria-hidden="true"></canvas>
-<div><div id="trophy" aria-hidden="true" hidden>🏆</div><h2 id="winner"></h2><p id="first"></p><p id="second"></p><div class="two"><button class="primary" id="next" autofocus>Next game</button><button id="close">End game</button></div><button id="look" style="width:100%">Review scores</button></div>
+<div><div id="trophy" aria-hidden="true" hidden>🏆</div><h2 id="winner"></h2><p id="first"></p><p id="second"></p><div class="two"><button class="primary" id="next" autofocus>Next round</button><button id="close">End game</button></div><button id="look" style="width:100%">Review scores</button></div>
 </dialog>
 <dialog id="review" aria-label="Score cards">
 <div id="cards"></div>
@@ -224,7 +228,7 @@ function celebrate(){
   $('first').textContent=state.names[w]+': '+total(w);
   $('second').textContent=state.names[1-w]+': '+total(1-w);
   const champion=!tie&&state.wins[w]+1>=2;
-  if(champion)$('winner').textContent=state.names[w]+' are the Ultimate Champions!';
+  if(champion)$('winner').textContent=state.names[w]==='Boys'?'The Boys are the ultimate Champions! - and girls drool':state.names[w]==='Girls'?'The Girls take the trophy, somehow. - probably cheated.':state.names[w]+' are the Ultimate Champions!';
   $('trophy').hidden=!champion;
   $('next').hidden=champion;
   $('party').showModal();
@@ -287,7 +291,7 @@ $('close').onclick=()=>{
 $('party').onclose=()=>{clearInterval(timer);if(audio){audio.close();audio=null}};
 $('gameover').onclick=()=>{
   if(over())celebrate();
-  else ask('Not every mark is filled in. End the game anyway?','End game',()=>setTimeout(celebrate));
+  else ask('Not every mark is filled in. End the round anyway?','End round',()=>setTimeout(celebrate));
 };
 
 function enter(t,i,input){
